@@ -96,7 +96,7 @@ const TESTS = [
   'test/components/popOutWindows.test.ts', 'test/components/popOutStyles.test.ts',
   'test/components/popoutWrapper.test.ts', 'test/components/popOutChrome.test.ts',
   'test/components/popOutWidgets.test.ts', 'test/components/popOutFocus.test.ts',
-  'test/components/popOutFromPopOut.test.ts',
+  'test/components/popOutFromPopOut.test.ts', 'test/components/popOutMenuDocument.test.ts',
 ]
 for (const f of [
   'src/core/popOutWindows.ts', 'src/core/popOutStyles.ts', 'src/components/VddPopOutWindows.vue',

@@ -59,5 +59,6 @@
   "popoutWrapper.test.ts": 17,
   "popOutChrome.test.ts": 18,
   "popOutWidgets.test.ts": 36,
-  "popOutFocus.test.ts": 19
+  "popOutFocus.test.ts": 19,
+  "popOutMenuDocument.test.ts": 8
 }

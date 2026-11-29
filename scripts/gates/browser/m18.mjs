@@ -460,6 +460,55 @@ async function wrapper() {
   await close()
 }
 
+// rdd 7.13.0: a context menu opened from a position, with no event, opens in the panel's window.
+
+/** Where the menu is in `p`, against the button that opened it; null when it isn't there. */
+const menuBy = p => p.evaluate(() => {
+  const menu = document.querySelector('.vdd-context-menu')
+  const btn = document.getElementById('po-menu-xy')
+  if (!menu || !btn) return null
+  const m = menu.getBoundingClientRect()
+  const b = btn.getBoundingClientRect()
+  return {
+    label: menu.querySelector('.vdd-context-menu__label')?.textContent,
+    // Opened at the click, the button's centre: its corner is inside the button.
+    atButton: m.left >= b.left && m.left <= b.right && m.top >= b.top && m.top <= b.bottom,
+  }
+})
+
+async function menuFromPosition() {
+  const step = 'menuFromPosition'
+  const shown = { label: 'From a position', atButton: true }
+  const { page, errors, close } = await openApp('po=1')
+  await page.click('#po-menu-xy')
+  await page.waitForSelector('.vdd-context-menu')
+  check(step, same(await menuBy(page), shown), `in the page: ${JSON.stringify(await menuBy(page))}`)
+  await page.keyboard.press('Escape')
+  await page.waitForSelector('.vdd-context-menu', { state: 'detached' })
+
+  // The panel's own function, kept since its setup, with the pop-out's client coordinates.
+  const popup = await popOutByClick(page)
+  popup.setDefaultTimeout(5000)
+  // Playwright reports hasFocus() true in every page: with the pop-out's stubbed false, only the
+  // panel's own window can put the menu there, not "the window the user is in".
+  await popup.evaluate(() => { document.hasFocus = () => false })
+  await popup.click('#po-menu-xy')
+  await popup.waitForSelector('.vdd-context-menu')
+  check(step, (await page.$('.vdd-context-menu')) === null, 'the menu opened in the page')
+  report.menuFromPosition = await menuBy(popup)
+  check(step, same(report.menuFromPosition, shown), `in the window: ${JSON.stringify(report.menuFromPosition)}`)
+  await popup.click('.vdd-context-menu__item:has-text("From a position")')
+  await popup.waitForSelector('.vdd-context-menu', { state: 'detached' })
+
+  await Promise.all([popup.waitForEvent('close'), popup.click('.vdd-popout-frame__return')])
+  await wait(300)
+  await page.click('#po-menu-xy')
+  await page.waitForSelector('.vdd-context-menu')
+  check(step, same(await menuBy(page), shown), `in the page after the return: ${JSON.stringify(await menuBy(page))}`)
+  check(step, errors.length === 0, `errors: ${errors.join('; ')}`)
+  await close()
+}
+
 // rdd 7.12.2: the frame's title icon is sized as a floating window's (14 x 14), and an icon bigger
 // than a title-icon box is scaled to fit it. An icon that takes its size from its box (MapEvolution's
 // mat-icon, width/height auto) grew to 300 px and pushed the panel out of the window.
@@ -864,7 +913,7 @@ async function focusWindow() {
   await close()
 }
 
-const cases = { outAndBack, closedByUser, withPopoutUrl, neighbours, blocked, fromPopOut, events, styles, wrapper, titleIcon, returnButton, widget, widgetMenu, widgetFromOwner, focusAcross, focusWindow }
+const cases = { outAndBack, closedByUser, withPopoutUrl, neighbours, blocked, fromPopOut, events, styles, wrapper, menuFromPosition, titleIcon, returnButton, widget, widgetMenu, widgetFromOwner, focusAcross, focusWindow }
 // `M18_CASES=wrapper,styles` runs only those cases (while working); the gate runs them all.
 const only = process.env.M18_CASES?.split(',')
 const selected = Object.keys(cases).filter(name => !only || only.includes(name))

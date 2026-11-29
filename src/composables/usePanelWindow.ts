@@ -1,4 +1,4 @@
-import { computed, inject, provide } from 'vue'
+import { computed, hasInjectionContext, inject, provide } from 'vue'
 import type { Component, ComputedRef, InjectionKey } from 'vue'
 import { mainWindow } from '../core/panelWindow'
 import type { PanelWindow } from '../core/panelWindow'
@@ -53,6 +53,15 @@ export function providePanelWindow(current: ComputedRef<PanelWindow>): void {
  */
 export function usePanelWindow(): PanelWindow {
   return inject(PANEL_WINDOW_KEY, null) ?? mainWindow()
+}
+
+/**
+ * @internal The window of the panel this is called in, or null outside a panel (where
+ * `usePanelWindow()` gives the main one). Its fields read the live value. Null too where there
+ * is nothing to inject from (a call outside `setup`).
+ */
+export function usePanelWindowIfAny(): PanelWindow | null {
+  return hasInjectionContext() ? inject(PANEL_WINDOW_KEY, null) : null
 }
 
 const POPOUT_WRAPPER_KEY = Symbol('vdd-popout-wrapper') as InjectionKey<() => Component | null>

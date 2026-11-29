@@ -29,8 +29,8 @@ import { isSerializable } from './serializable'
 import { PanelRegistry } from './registry'
 import type { PanelDefaultOptions } from './registry'
 import { EventBus } from './eventBus'
-import { menuInitialFocus, menuPosition } from './contextMenu'
-import { docOf, isNode } from './domContext'
+import { menuDocument, menuInitialFocus, menuPosition } from './contextMenu'
+import { docOf } from './domContext'
 import type { ContextMenuItem, ContextMenuRequest, ShowContextMenuOptions } from './contextMenu'
 import type { BuiltInEvents } from './eventBus'
 import { defaultMessages, formatLabel } from './messages'
@@ -1610,11 +1610,11 @@ export function createWorkspace<TEvents extends object = Record<string, unknown>
     },
     showContextMenu: (options) => {
       options.event?.preventDefault?.()
-      // The document the menu is opened from: its event's target's, else the main one (1.14.0).
-      const from = options.event?.target
+      // Its window (1.15.0): the caller's document, the event's target's, the one the user is in.
+      const doc = menuDocument(options)
       menu.value = {
         ...menuPosition(options), items: options.items, initialFocus: menuInitialFocus(options),
-        container: isNode(from) ? docOf(from).body : null,
+        container: doc === docOf(null) ? null : doc.body,
       }
     },
     closeContextMenu: () => { menu.value = null },
