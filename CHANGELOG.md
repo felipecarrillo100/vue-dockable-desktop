@@ -11,6 +11,48 @@ correspondence lives, alongside the feature-by-feature map in [docs/PARITY.md](d
 
 ## [Unreleased]
 
+## [1.15.0] — 2026-11-29
+
+**Parity: react-dockable-desktop 7.13.0.** A context menu opened from a position, with no event,
+opens in the window its panel is in. A map, a chart or a 3D view reports only a position to its
+own context-menu hook, so that is the call their panels make; in a pop-out window the menu showed
+in the main window. One optional addition to the API; nothing to change in an application.
+
+### Fixed
+
+- **A menu opened with only `x`/`y` from a panel in a pop-out window opens in that window.**
+  `useContextMenu()` called in a panel, or in a managed widget's content, now opens such a menu in
+  the window the panel is in. The window is read when the menu is shown, so a function kept for the
+  panel's whole life (a map's `onShowContextMenu`) follows the panel into its own window and back.
+  It showed in the main window, at the pop-out's coordinates. A menu opened with an `event` was
+  already right. Reported by MapEvolution.
+
+### Changed
+
+- **A menu opened with only `x`/`y` by code that is not in a panel opens in the window the user
+  is in:** `workspace.showContextMenu()`, and `useContextMenu()` outside a panel. That is the rule
+  toasts follow since 1.14.0: a pop-out window that has focus, else the main window. It was always
+  the main window. Without pop-out windows nothing changes.
+
+### Added
+
+- **`ShowContextMenuOptions.document`** (optional): the document to open the menu in, a pop-out
+  window's or the page's. It wins over the event's target, and is ignored once its window has
+  closed. Seldom needed: the rules above choose the window.
+
+### Docs
+
+- **Chapter 8, Context menus:** which window a menu opens in, as one ordered rule. **Chapter 15:**
+  a menu from a position. **PARITY:** rdd 7.13.0 traced.
+
+### Tests
+
+- Unit (`popOutMenuDocument.test.ts`, XMD1–XMD3 and XMD5): a menu from a position opens in the
+  panel's window, through a function kept since the panel's setup, out and back; a managed widget's
+  content, in its own window; the window the user is in for the workspace's call and outside a
+  panel; `document` wins and is ignored once closed; unchanged without pop-outs.
+- Browser (M18, `menuFromPosition`): the same, in a real pop-out window, with the menu at the click.
+
 ## [1.14.0] — 2026-11-22
 
 **Parity: react-dockable-desktop 7.12.2.** Pop-out windows: a panel can move into its own browser

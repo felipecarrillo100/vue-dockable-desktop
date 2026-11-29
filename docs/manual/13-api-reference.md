@@ -73,7 +73,7 @@ the tree does not matter.
 | `usePanel()` | A panel's view of itself: `isActive`, `isMinimized`, `size`, `close`, `setDirty`, `onBeforeClose`, `onSaveState`, and `isPoppedOut` (1.14.0). Returns `UsePanelReturn`. [Ch. 3](03-panels.md) |
 | `usePanelWindow()` | The `window` and `document` the panel is shown in: a pop-out's while it is in its own window, else the main ones. Returns `PanelWindow`, whose fields are live getters (1.14.0). [Ch. 15](15-popout-windows.md#code-in-a-pop-out-window) |
 | `useModals()`, `useSidePanels()` | Open and close overlays; `useModals().confirm()` / `.alert()` return promises. [Ch. 8](08-overlays.md) |
-| `useContextMenu()` | Open a menu from anywhere. [Ch. 8](08-overlays.md) |
+| `useContextMenu()` | Open a menu from anywhere. Called in a panel, a menu opened with only `x`/`y` shows in that panel's window (1.15.0). [Ch. 8](08-overlays.md#context-menus) |
 | `usePanelContextMenu(getter)` | Contribute items to *this panel's* own menu. [Ch. 3](03-panels.md) |
 | `useSidebar()`, `useSidebarTab()` | Control the sidebar, or the tab you are inside. [Ch. 6](06-sidebar-toolbar.md) |
 | `useToolbar()` | Toolbar radio/toggle state for uncontrolled items. [Ch. 6](06-sidebar-toolbar.md) |

@@ -276,6 +276,20 @@ quietly dropped from it.
 Every "substitute", "rewrite" and "moot" above must be justified in its test file's header
 comment, so a reviewer can see the trade rather than discover a silent gap.
 
+### rdd 7.13.0 a context menu from a position, traced
+
+rdd 7.13.0: a menu opened with only `x`/`y` opens in the calling panel's window (read when the
+menu is shown), else in the window the user is in; `ShowContextMenuOptions.document` names one.
+vdd 1.15.0 has the same rule and the same option name.
+
+| rdd 7.13.0 | vdd 1.15.0 |
+|---|---|
+| `ShowContextMenuOptions.document` | the same |
+| `useContextMenu()` reads `PanelWindowContext` when the menu is shown | `useContextMenu()` injects the panel's window in `setup` (live getters) and reads its `document` when the menu is shown |
+| a custom `ContextMenuAdapter` receives `document` | not ported: vdd has no adapter. `<VddContextMenu>`'s default slot renders inside the menu's own Teleport, so it is already in the right window |
+| `PopOutMenuDocument.test.tsx` (MD1–MD5) | `test/components/popOutMenuDocument.test.ts` XMD1–XMD3, XMD5 (8 tests); MD4 is the adapter |
+| `tests/browser/popout.browser.ts`, "a context menu opened from a position" | `scripts/gates/browser/m18.mjs`, the `menuFromPosition` case; the playground's `#po-menu-xy` |
+
 ### rdd 7.12.0 and 7.12.1 pop-out windows, traced
 
 rdd 7.12.0 is pop-out windows (stages S1–S7 and next.1, with 7.12.0's event timing); 7.12.1 lets a

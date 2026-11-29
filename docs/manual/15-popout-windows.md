@@ -350,7 +350,10 @@ watch(() => panelWindow.window, (win, _old, onCleanup) => {
   default, so they would open in the main window. Give them a container in the panel's document: a
   `<Teleport :to="panelWindow.document.body">` of your own, or your library's equivalent prop. The
   library's own context menus, the toolbar flyout and the toolbar search's dropdown already open in
-  the window they were opened from.
+  the window they were opened from. That holds for a menu you open from a position too (1.15.0):
+  `useContextMenu()` called with only `x`/`y`, as a map's or a chart's own menu hook does, opens
+  the menu in the panel's window, with nothing for you to pass. The whole rule is in
+  [Chapter 8](08-overlays.md#context-menus).
 
 `usePanel().isPoppedOut` (a `ComputedRef<boolean>`) says whether the panel is in its own window.
 `isFloating` is also true then: the panel is a floating panel whose window the workspace doesn't
@@ -557,6 +560,10 @@ await expect(popup.locator('.vdd-toast')).toHaveCount(0)
 
 Without the stub, a toast raised while the pop-out is open shows in the pop-out. The pop-outs are
 asked first, so stubbing the main page's `hasFocus` changes nothing.
+
+The same goes for a context menu opened with only `x`/`y` by code that is not in a panel
+(`workspace.showContextMenu()`, 1.15.0): it opens in the window the user is in. A menu opened with
+an event, or from `useContextMenu()` in a panel, doesn't depend on focus and needs no stub.
 
 ### Which window is in front
 

@@ -3,10 +3,12 @@
  * `?po=1` (the M18 gate, 1.14.0): a panel that can pop out, with state, a scroll offset and a
  * WebGL context to keep. Inline layout, so it fills its slot whatever the window's stylesheets
  * (P3 copies the page's; its #po-fill also carries the gate's "sheet added later" marker). With `?po2=1`, `pp`'s #po-pop-q pops `pq` out: a click inside pp's
- * window once it is out (rdd 7.12.1).
+ * window once it is out (rdd 7.12.1). `pp`'s #po-menu-xy opens a context menu from a position only,
+ * with no event, through the function it got from `useContextMenu()` in its setup: what a map's
+ * own context-menu hook does (1.15.0, rdd 7.13.0).
  */
 import { onMounted, ref, useTemplateRef } from 'vue'
-import { toast, usePanel, useWorkspace } from 'vue-dockable-desktop'
+import { toast, useContextMenu, usePanel, useWorkspace } from 'vue-dockable-desktop'
 import { rcIcon, useRcClass } from './runtimeCss'
 
 defineProps<{ panelId?: string }>()
@@ -24,6 +26,11 @@ const menuIcon = rcIcon('menu')
 const toastIcon = rcIcon('toast')
 function openMenu(event: MouseEvent): void {
   ws.showContextMenu({ event, items: [{ label: 'Rc item', icon: menuIcon, action: () => {} }] })
+}
+// As a map keeps it in its own context-menu hook: once, for the panel's whole life.
+const menuHook = useContextMenu()
+function openMenuAt(event: MouseEvent): void {
+  menuHook({ x: event.clientX, y: event.clientY, items: [{ label: 'From a position', action: () => {} }] })
 }
 function raiseToast(): void {
   toast('from pp', { icon: toastIcon, duration: 0 })
@@ -45,6 +52,7 @@ onMounted(() => {
       <button :id="id === 'pp' ? 'po-inc' : undefined" @click="count++">+</button>
       <span :id="id === 'pp' ? 'po-count' : undefined">{{ count }}</span>
       <canvas ref="canvas" width="40" height="20" />
+      <button v-if="id === 'pp'" id="po-menu-xy" @click.stop="openMenuAt">menu xy</button>
       <button v-if="id === 'pp' && po2" id="po-pop-q" @click="w.__poqResult = ws.popOutPanel('pq')">pop q</button>
       <template v-if="id === 'pp' && rc">
         <span id="po-rc" :class="rcContent">styled</span>

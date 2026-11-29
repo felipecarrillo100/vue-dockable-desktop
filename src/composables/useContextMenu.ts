@@ -1,6 +1,7 @@
 import { getCurrentScope, onScopeDispose } from 'vue'
 import type { ContextMenuItem, ShowContextMenuOptions } from '../core/contextMenu'
 import { usePanel } from './usePanel'
+import { usePanelWindowIfAny } from './usePanelWindow'
 import { useWorkspace } from './useWorkspace'
 
 /**
@@ -13,10 +14,19 @@ import { useWorkspace } from './useWorkspace'
  *
  * Works wherever `useWorkspace()` works, including outside the component tree — the menu
  * request is state, and `<VddContextMenu>` renders what is pending.
+ *
+ * Called in a panel (or in a managed widget's content), a menu opened from a position, with no
+ * `event`, opens in the window that panel is in (1.15.0): a map or a chart hands its own
+ * context-menu hook a position only. The window is read when the menu is shown, so a function
+ * kept for the panel's whole life follows the panel into its own window and back.
  */
 export function useContextMenu(): (options: ShowContextMenuOptions) => void {
   const ws = useWorkspace()
-  return (options) => ws.showContextMenu(options)
+  const here = usePanelWindowIfAny()
+  return (options) => {
+    const panelDocument = options.event || options.document ? undefined : here?.document
+    ws.showContextMenu(panelDocument ? { ...options, document: panelDocument } : options)
+  }
 }
 
 /**
